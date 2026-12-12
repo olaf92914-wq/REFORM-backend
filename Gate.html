@@ -1,0 +1,921 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RE:FORM — THE GATE</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Serif+TC:wght@300;400;500&display=swap');
+
+:root {
+  --night: #101112;
+  --stone: #363738;
+  --gold: #e4cfad;
+  --white: #eeeae2;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--white);
+  font-family: 'Noto Serif TC', serif;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  perspective: 1200px;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(210,190,157,.13), transparent 36%),
+    radial-gradient(ellipse at 50% 100%, rgba(130,132,126,.16), transparent 55%),
+    linear-gradient(180deg, #171819 0%, #292a2b 48%, #101112 100%);
+}
+
+/* 背景光 */
+.sky-glow {
+  position: absolute;
+  width: 75vw;
+  height: 55vh;
+  left: 12.5%;
+  top: 15%;
+  border-radius: 50%;
+  background: rgba(221,204,174,.10);
+  filter: blur(100px);
+}
+
+/* 遠方山體 */
+.mountain {
+  position: absolute;
+  bottom: 15%;
+  width: 120%;
+  left: -10%;
+  height: 42%;
+  background: linear-gradient(180deg,#343536,#171819);
+  opacity: .9;
+}
+
+.mountain.back {
+  bottom: 22%;
+  background: #555653;
+  opacity: .18;
+  clip-path: polygon(
+    0 75%,13% 43%,25% 65%,40% 18%,
+    55% 63%,68% 22%,83% 62%,100% 35%,
+    100% 100%,0 100%
+  );
+}
+
+.mountain.front {
+  clip-path: polygon(
+    0 65%,12% 43%,23% 68%,38% 26%,
+    50% 60%,65% 20%,79% 58%,91% 30%,
+    100% 58%,100% 100%,0 100%
+  );
+}
+
+/* 空間霧氣 */
+.fog {
+  position: absolute;
+  width: 120%;
+  height: 130px;
+  left: -10%;
+  bottom: 18%;
+  border-radius: 50%;
+  background: rgba(206,204,194,.10);
+  filter: blur(48px);
+  animation: fog-move 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.fog.two {
+  bottom: 32%;
+  opacity: .5;
+  animation-delay: -5s;
+}
+
+@keyframes fog-move {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(4%); }
+}
+
+/* 透視地板 */
+.ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 38%;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.08),transparent 35%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 49px,
+      rgba(235,229,216,.10) 50px 51px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 70px,
+      rgba(235,229,216,.10) 71px 72px
+    ),
+    linear-gradient(180deg,#626260 0%,#343536 36%,#151617 100%);
+  clip-path: polygon(20% 0,80% 0,100% 100%,0 100%);
+  transform: perspective(700px) rotateX(5deg);
+  transform-origin: center bottom;
+}
+
+.ground-light {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  width: 500px;
+  height: 100px;
+  background: rgba(231,205,161,.18);
+  filter: blur(55px);
+  border-radius: 50%;
+}
+
+/* 門內光暈 */
+.gate-glow {
+  position: absolute;
+  width: 540px;
+  height: 580px;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    rgba(255,225,178,.36) 0%,
+    rgba(222,183,126,.16) 42%,
+    transparent 74%
+  );
+  filter: blur(35px);
+  transition: transform 2.5s ease, opacity 2.5s ease;
+}
+
+/* =================================
+   石門主體
+================================= */
+
+.gate {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  width: min(410px,78vw);
+  height: min(480px,59vh);
+  min-height: 320px;
+  filter:
+    drop-shadow(0 25px 25px rgba(0,0,0,.65))
+    drop-shadow(0 0 35px rgba(226,203,164,.08));
+  z-index: 3;
+}
+
+/* 石門外框 */
+.gate-frame {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 68px,
+      rgba(0,0,0,.25) 69px 71px
+    ),
+    linear-gradient(
+      90deg,
+      #171819 0%,
+      #454646 8%,
+      #777774 16%,
+      #454646 30%,
+      #292a2b 50%,
+      #454646 70%,
+      #777774 84%,
+      #454646 92%,
+      #171819 100%
+    );
+  clip-path: polygon(
+    0 100%,0 20%,8% 20%,8% 9%,
+    18% 9%,18% 0,82% 0,82% 9%,
+    92% 9%,92% 20%,100% 20%,
+    100% 100%
+  );
+  box-shadow:
+    inset 0 0 0 5px rgba(0,0,0,.65),
+    inset 0 0 0 8px rgba(220,210,190,.12),
+    inset 0 18px 30px rgba(255,255,255,.08),
+    inset 0 -20px 30px rgba(0,0,0,.55);
+}
+
+/* 門洞 */
+.gate-opening {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 13%;
+  bottom: 0;
+  overflow: hidden;
+  border-radius: 48% 48% 0 0 / 20% 20% 0 0;
+  background: #090a0b;
+  box-shadow:
+    inset 0 0 0 5px rgba(0,0,0,.8),
+    inset 0 0 35px rgba(0,0,0,.95),
+    0 0 0 3px rgba(218,204,177,.12);
+  z-index: 1;
+}
+
+.inner-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    #fff0d2 0%,
+    #dfbd8c 19%,
+    #8b806d 42%,
+    #292b2b 75%,
+    #101112 100%
+  );
+  filter: saturate(.85);
+  animation: inner-breathe 4s ease-in-out infinite alternate;
+}
+
+@keyframes inner-breathe {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+
+/* 左右門板 */
+.door {
+  position: absolute;
+  top: 13%;
+  bottom: 0;
+  width: 50%;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 54px,
+      rgba(0,0,0,.3) 55px 57px
+    ),
+    linear-gradient(
+      90deg,
+      #141516 0%,
+      #343536 12%,
+      #666764 22%,
+      #414241 48%,
+      #292a2b 76%,
+      #151617 100%
+    );
+  border: 2px solid rgba(225,215,193,.22);
+  box-shadow:
+    inset 5px 0 12px rgba(255,255,255,.08),
+    inset -8px 0 18px rgba(0,0,0,.6),
+    inset 0 0 0 5px rgba(0,0,0,.25),
+    0 0 0 2px rgba(0,0,0,.55);
+  transition: transform 2.6s cubic-bezier(.7,0,.2,1);
+}
+
+.door.left {
+  left: 17%;
+  border-radius: 90% 0 0 0 / 20% 0 0 0;
+  border-right: 1px solid #a3a39a;
+}
+
+.door.right {
+  right: 17%;
+  border-radius: 0 90% 0 0 / 0 20% 0 0;
+  border-left: 1px solid #a3a39a;
+}
+
+/* 門上的刻痕 */
+.carving {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 45px;
+  height: 95px;
+  border: 1px solid rgba(224,216,194,.25);
+  border-radius: 50%;
+  box-shadow:
+    0 0 15px rgba(225,207,174,.08),
+    inset 0 0 12px rgba(0,0,0,.45);
+}
+
+.carving::before,
+.carving::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 1px;
+  height: 75px;
+  background: rgba(224,216,194,.32);
+}
+
+.carving::after {
+  transform: rotate(45deg);
+}
+
+.crack {
+  position: absolute;
+  top: 15%;
+  left: 22%;
+  width: 2px;
+  height: 80px;
+  background: rgba(0,0,0,.55);
+  transform: rotate(15deg);
+  box-shadow: 1px 0 rgba(255,255,255,.08);
+}
+
+/* =================================
+   米其林寶寶
+================================= */
+
+.traveler {
+  position: absolute;
+  left: 50%;
+  bottom: 15%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 120px;
+  z-index: 5;
+  animation: soul-float 3.5s ease-in-out infinite;
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,.25));
+}
+
+.soul-glow {
+  position: absolute;
+  width: 95px;
+  height: 110px;
+  left: -8px;
+  top: 0;
+  border-radius: 50%;
+  background: rgba(255,228,185,.25);
+  filter: blur(23px);
+  animation: glow-breathe 3s ease-in-out infinite alternate;
+}
+
+.soul-body {
+  position: absolute;
+  left: 18px;
+  top: 23px;
+  width: 44px;
+  height: 65px;
+  border-radius: 48% 52% 44% 56% / 38% 40% 60% 62%;
+  background: radial-gradient(
+    ellipse at 30% 20%,
+    #ffffff 0%,
+    #f4eee3 30%,
+    #d8d6d0 70%,
+    #9fa8ae 100%
+  );
+  box-shadow:
+    inset -5px -7px 12px rgba(95,105,110,.12),
+    inset 4px 5px 12px rgba(255,255,255,.8),
+    0 0 18px rgba(255,235,196,.65),
+    0 0 42px rgba(255,222,173,.25);
+}
+
+.soul-body::before {
+  content: '';
+  position: absolute;
+  width: 43px;
+  height: 43px;
+  top: -22px;
+  left: 0;
+  border-radius: 48% 52% 47% 53%;
+  background: radial-gradient(
+    circle at 32% 25%,
+    #ffffff 0%,
+    #f4eee3 50%,
+    #c8cbd0 100%
+  );
+  box-shadow:
+    inset -3px -4px 8px rgba(100,110,115,.13),
+    inset 3px 3px 8px rgba(255,255,255,.9),
+    0 0 16px rgba(255,235,196,.35);
+}
+
+.soul-face {
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  left: 12px;
+  display: flex;
+  gap: 10px;
+}
+
+.soul-face span {
+  width: 3px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(88,96,103,.55);
+}
+
+.soul-arm {
+  position: absolute;
+  top: 50px;
+  width: 13px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(180deg,#f2e8d5,#c8cbd0);
+  transform-origin: top center;
+  box-shadow:
+    inset 2px 2px 4px rgba(255,255,255,.7),
+    inset -2px -3px 5px rgba(100,100,100,.15);
+}
+
+.soul-arm.left {
+  left: 12px;
+  transform: rotate(25deg);
+}
+
+.soul-arm.right {
+  right: 12px;
+  transform: rotate(-25deg);
+}
+
+.soul-foot {
+  position: absolute;
+  top: 82px;
+  width: 12px;
+  height: 18px;
+  border-radius: 50%;
+  background: #d5d1c8;
+  box-shadow:
+    inset 2px 2px 4px rgba(255,255,255,.5),
+    inset -2px -3px 5px rgba(100,100,100,.15);
+}
+
+.soul-foot.left {
+  left: 25px;
+  transform: rotate(12deg);
+}
+
+.soul-foot.right {
+  right: 25px;
+  transform: rotate(-12deg);
+}
+
+.shadow {
+  position: absolute;
+  bottom: 5px;
+  left: 8px;
+  width: 64px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.5);
+  filter: blur(8px);
+}
+
+@keyframes soul-float {
+  0%,100% {
+    transform: translate(-50%,0) rotate(-2deg);
+  }
+  50% {
+    transform: translate(-50%,-9px) rotate(2deg);
+  }
+}
+
+@keyframes glow-breathe {
+  from { opacity: .4; transform: scale(.9); }
+  to { opacity: .9; transform: scale(1.15); }
+}
+
+/* =================================
+   文字
+================================= */
+
+.content {
+  position: absolute;
+  top: 7%;
+  width: 100%;
+  text-align: center;
+  z-index: 10;
+  transition: opacity 1s ease;
+}
+
+.logo {
+  font-family: 'Cinzel',serif;
+  font-size: 12px;
+  letter-spacing: 7px;
+  color: #d6c6a8;
+  opacity: .8;
+  text-shadow: 0 4px 12px rgba(0,0,0,.8);
+}
+
+h1 {
+  margin-top: 30px;
+  font-family: 'Cinzel',serif;
+  font-weight: 400;
+  font-size: clamp(34px,5vw,55px);
+  letter-spacing: 9px;
+  color: #eeeae2;
+  text-shadow:
+    0 1px 0 #b8b3a8,
+    0 2px 0 #85827a,
+    0 3px 0 #55544f,
+    0 4px 0 #292a2b,
+    0 12px 22px rgba(0,0,0,.85);
+}
+
+.subtitle {
+  margin-top: 15px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #d2d1cc;
+  opacity: .8;
+}
+
+/* 石門上方提問 */
+.gate-question {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18% + min(480px,59vh) + 18px);
+  transform: translateX(-50%);
+  width: 90%;
+  z-index: 10;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 4px;
+  font-weight: 300;
+  color: rgba(230,218,195,.72);
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.08),
+    0 3px 12px rgba(0,0,0,.9);
+  opacity: .85;
+  animation: question-breathe 5s ease-in-out infinite alternate;
+  transition: opacity 1s ease;
+}
+
+@keyframes question-breathe {
+  from { opacity: .58; }
+  to { opacity: .9; }
+}
+
+/* =================================
+   進入按鈕
+================================= */
+
+.bottom-text {
+  position: absolute;
+  bottom: 5%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  z-index: 10;
+  transition: opacity 1s ease;
+}
+
+.enter {
+  position: relative;
+  border: 1px solid rgba(225,211,181,.65);
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.12),
+    rgba(255,255,255,.025)
+  );
+  color: #eee5d5;
+  padding: 14px 32px;
+  font-family: 'Cinzel',serif;
+  letter-spacing: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.2) inset,
+    0 5px 0 rgba(225,211,181,.15),
+    0 5px 0 1px rgba(0,0,0,.45),
+    0 15px 25px rgba(0,0,0,.5);
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    background .3s ease;
+}
+
+.enter:hover {
+  background: rgba(225,211,181,.2);
+  transform: translateY(-3px);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.3) inset,
+    0 8px 0 rgba(225,211,181,.18),
+    0 8px 0 1px rgba(0,0,0,.45),
+    0 22px 30px rgba(0,0,0,.55),
+    0 0 25px rgba(255,220,160,.15);
+}
+
+.enter:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.15) inset,
+    0 1px 0 rgba(0,0,0,.4),
+    0 5px 10px rgba(0,0,0,.5);
+}
+
+.enter:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.tagline {
+  margin-top: 17px;
+  font-family: 'Cinzel',serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+  opacity: .5;
+}
+
+/* =================================
+   開門與角色進場動畫
+================================= */
+
+.scene.opening .door.left {
+  transform: translateX(-95%);
+}
+
+.scene.opening .door.right {
+  transform: translateX(95%);
+}
+
+.scene.opening .traveler {
+  animation: traveler-enter 2.7s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+@keyframes traveler-enter {
+  0% {
+    bottom: 15%;
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  35% {
+    bottom: 28%;
+    opacity: 1;
+    transform: translateX(-50%) scale(.9);
+  }
+  70% {
+    bottom: 43%;
+    opacity: .9;
+    transform: translateX(-50%) scale(.65);
+  }
+  100% {
+    bottom: 55%;
+    opacity: 0;
+    transform: translateX(-50%) scale(.35);
+  }
+}
+
+.scene.opening .content,
+.scene.opening .bottom-text,
+.scene.opening .gate-question {
+  opacity: 0;
+}
+
+.scene.opening .gate-glow {
+  transform: translateX(-50%) scale(1.8);
+  opacity: 1;
+  filter: blur(42px);
+}
+
+.scene.opening .inner-light {
+  animation: gate-flare 2.7s ease-out forwards;
+}
+
+@keyframes gate-flare {
+  0% { transform: scale(1); filter: brightness(1); }
+  55% { transform: scale(1.15); filter: brightness(1.4); }
+  100% { transform: scale(1.35); filter: brightness(1.8); }
+}
+
+/* 手機 */
+@media(max-width:600px) {
+  .gate {
+    height: min(390px,52vh);
+    bottom: 21%;
+  }
+
+  .traveler {
+    bottom: 15%;
+  }
+
+  .gate-question {
+    bottom: calc(21% + min(390px,52vh) + 14px);
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .content {
+    top: 6%;
+  }
+
+  h1 {
+    letter-spacing: 6px;
+  }
+
+  .ground {
+    height: 32%;
+  }
+}
+
+/* 減少動態設定 */
+@media(prefers-reduced-motion:reduce) {
+  .fog,
+  .traveler,
+  .soul-glow,
+  .gate-question {
+    animation: none !important;
+  }
+
+  .door,
+  .enter {
+    transition: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene" id="scene">
+
+  <div class="sky-glow"></div>
+
+  <div class="mountain back"></div>
+  <div class="mountain front"></div>
+
+  <div class="fog"></div>
+  <div class="fog two"></div>
+
+  <div class="ground"></div>
+  <div class="ground-light"></div>
+  <div class="gate-glow"></div>
+
+  <!-- 石門 -->
+  <div class="gate">
+
+    <div class="gate-frame"></div>
+
+    <div class="gate-opening">
+      <div class="inner-light"></div>
+    </div>
+
+    <div class="door left">
+      <div class="carving"></div>
+      <div class="crack"></div>
+    </div>
+
+    <div class="door right">
+      <div class="carving"></div>
+    </div>
+
+  </div>
+
+  <!-- 門前的米其林寶寶 -->
+  <div class="traveler">
+    <div class="soul-glow"></div>
+
+    <div class="soul-body">
+      <div class="soul-face">
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+    <div class="soul-arm left"></div>
+    <div class="soul-arm right"></div>
+
+    <div class="soul-foot left"></div>
+    <div class="soul-foot right"></div>
+
+    <div class="shadow"></div>
+  </div>
+
+  <!-- 提問 -->
+  <div class="gate-question">
+    你認為自己是自由的嗎？
+  </div>
+
+  <!-- 標題 -->
+  <div class="content">
+    <div class="logo">AN INTERACTIVE JOURNEY</div>
+    <h1>RE:FORM</h1>
+    <div class="subtitle">A JOURNEY BEYOND FREEDOM</div>
+  </div>
+
+  <!-- 入口按鈕 -->
+  <div class="bottom-text">
+    <button class="enter" id="enterButton" type="button">
+      ENTER THE GATE →
+    </button>
+
+    <div class="tagline">
+      EVERY CHOICE HAS A CONSEQUENCE.
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+
+  const button = document.getElementById('enterButton');
+  const scene = document.getElementById('scene');
+
+  let isEntering = false;
+
+  if (!button || !scene) {
+    console.error('RE:FORM：找不到大門或按鈕。');
+    return;
+  }
+
+  button.addEventListener('click', enterGate);
+
+  function enterGate() {
+
+    if (isEntering) return;
+
+    isEntering = true;
+
+    button.disabled = true;
+    button.textContent = 'THE JOURNEY BEGINS...';
+
+    scene.classList.add('opening');
+
+    // 等待石門與角色進場動畫
+    window.setTimeout(function () {
+
+      if (
+        typeof google === 'undefined' ||
+        !google.script ||
+        !google.script.run
+      ) {
+        showError(
+          '無法連接 Apps Script。請確認你開啟的是正式 /exec 網址。'
+        );
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function (url) {
+
+          console.log('反叛島網址：', url);
+
+          if (!url) {
+            showError('伺服器沒有回傳反叛島網址。');
+            return;
+          }
+
+          try {
+            window.top.location.href = url;
+          } catch (error) {
+            console.error('頂層頁面導向失敗：', error);
+            window.location.href = url;
+          }
+
+        })
+        .withFailureHandler(function (error) {
+
+          console.error('取得反叛島網址失敗：', error);
+
+          showError(
+            error && error.message
+              ? error.message
+              : '伺服器發生錯誤。'
+          );
+
+        })
+        .getAntiGameUrl();
+
+    }, 2700);
+  }
+
+  function showError(message) {
+
+    console.error('RE:FORM Gate Error:', message);
+
+    alert('目前無法進入反叛島：\n' + message);
+
+    scene.classList.remove('opening');
+
+    button.disabled = false;
+    button.textContent = 'TRY AGAIN →';
+
+    isEntering = false;
+  }
+
+})();
+</script>
+
+</body>
+</html>
